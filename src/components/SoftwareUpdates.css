@@ -1,0 +1,18 @@
+.software-updates { padding: var(--space-5, 20px); color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg, 12px); }
+.software-updates--compact { margin: 12px 20px; border-color: var(--accent-600); }
+.software-updates__heading { display: flex; align-items: flex-start; gap: 12px; }
+.software-updates__icon { display: grid; place-items: center; flex: none; width: 38px; height: 38px; color: var(--teal-500); background: var(--teal-100); border-radius: 9px; }
+.software-updates__copy { min-width: 0; }
+.software-updates__copy h2 { margin: 0 0 4px; font-size: 16px; }
+.software-updates__copy strong { display: block; font-size: 14px; }
+.software-updates__copy p { margin: 5px 0 0; color: var(--muted); overflow-wrap: anywhere; }
+.software-updates__copy .software-updates__error { color: var(--bad); }
+.software-updates__progress { margin-top: 16px; }
+.software-updates__progress-label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; color: var(--muted); font-size: 12px; }
+.software-updates__progress progress { width: 100%; height: 8px; accent-color: var(--accent-500); }
+.software-updates__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.software-updates__actions .btn { display: inline-flex; align-items: center; gap: 8px; }
+.software-updates__actions span { color: var(--muted); font-size: 12px; }
+.software-updates__spin { animation: software-updates-spin 1s linear infinite; }
+@keyframes software-updates-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .software-updates__spin { animation: none; } }

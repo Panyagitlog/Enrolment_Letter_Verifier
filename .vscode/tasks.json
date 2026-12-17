@@ -1,0 +1,93 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run Electron app",
+			"type": "shell",
+			"command": "npm start",
+			"isBackground": true
+		},
+		{
+			"label": "Inspect OCR copy script",
+			"type": "shell",
+			"command": "Get-Content -Raw scripts/copy-ocr-assets.mjs",
+			"isBackground": false
+		},
+		{
+			"label": "Repair esbuild dependency",
+			"type": "shell",
+			"command": "npm rebuild esbuild",
+			"isBackground": false
+		},
+		{
+			"label": "Check Electron process",
+			"type": "shell",
+			"command": "Get-Process electron -ErrorAction SilentlyContinue | Select-Object Id,MainWindowTitle,Path",
+			"isBackground": false
+		},
+		{
+			"label": "Locate Electron window",
+			"type": "shell",
+			"command": "Get-Process | Where-Object { $_.MainWindowTitle -like '*Enrolment*' -or $_.MainWindowTitle -like '*DMCFS*' -or $_.Path -like '*electron*' } | Select-Object Id,ProcessName,MainWindowTitle,Path",
+			"isBackground": false
+		},
+		{
+			"label": "Read coding guidance",
+			"type": "shell",
+			"command": "Get-Content -Raw 'C:\\Users\\dmcfs\\.codex\\plugins\\cache\\created-by-me-remote\\karpathy-guidelines\\1.0.0\\skills\\karpathy-guidelines\\SKILL.md'",
+			"isBackground": false
+		},
+		{
+			"label": "Inspect project files",
+			"type": "shell",
+			"command": "rg --files -g '!node_modules' -g '!dist' -g '!public/ocr' | Sort-Object",
+			"isBackground": false
+		},
+		{
+			"label": "List project files",
+			"type": "shell",
+			"command": "Get-ChildItem -Recurse -File | Where-Object { $_.FullName -notmatch '\\\\node_modules\\\\|\\\\dist\\\\|\\\\public\\\\ocr\\\\' } | ForEach-Object { $_.FullName.Substring((Get-Location).Path.Length + 1) } | Sort-Object",
+			"isBackground": false
+		},
+		{
+			"label": "List source files",
+			"type": "shell",
+			"command": "Get-ChildItem -Path src,electron,scripts,tests -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName.Substring((Get-Location).Path.Length + 1) } | Sort-Object; Get-ChildItem -File | Select-Object -ExpandProperty Name | Sort-Object",
+			"isBackground": false
+		},
+		{
+			"label": "List project root",
+			"type": "shell",
+			"command": "Get-ChildItem -Name",
+			"isBackground": false
+		},
+		{
+			"label": "Run verification tests",
+			"type": "shell",
+			"command": "npm test",
+			"isBackground": false
+		},
+		{
+			"label": "Build report changes",
+			"type": "shell",
+			"command": "npm run build",
+			"isBackground": false
+		},
+		{
+			"label": "Verify field issues workbook",
+			"type": "shell",
+			"command": "node --input-type=module -e 'import ExcelJS from \"exceljs\"; import { buildExcelReport } from \"./src/features/reports/excelReport.js\"; import { FIELDS } from \"./src/features/verification/fields.js\"; const fields = Object.fromEntries(FIELDS.map(f => [f.key, { key: f.key, label: f.label, excel: f.key === \"studentName\" ? \"Alice\" : \"X\", pdf: f.key === \"studentName\" ? \"Bob\" : \"X\", pdfOriginal: \"\", result: f.key === \"studentName\" ? \"mismatch\" : \"match\", message: f.key === \"studentName\" ? \"Student name differs.\" : \"\", source: \"text\", confidence: null, lowConfidence: false, suggestion: null, manual: null, notes: [] }])); const result = { id: \"1\", filename: \"sample.pdf\", outputFileName: \"\", enrolment: \"E1\", studentName: \"Alice\", verdict: \"MISMATCH\", status: \"MISMATCH FOUND\", sortedIssues: [{ code: \"FIELD_MISMATCH\", field: \"studentName\", severity: \"error\", message: \"Student name differs.\" }], ocr: { used: false, warnings: [] }, nextAction: \"Review\", manuallyReviewed: false, activeKeys: FIELDS.map(f => f.key), fields, processedAt: new Date().toISOString() }; const bytes = await buildExcelReport({ results: [result], excelName: \"master.xlsx\" }); const wb = new ExcelJS.Workbook(); await wb.xlsx.load(bytes); const ws = wb.getWorksheet(\"Field Issues\"); if (!ws || ws.rowCount !== 2) throw new Error(\"Field Issues sheet was not generated correctly.\"); if (ws.getCell(\"D2\").value !== \"Student Name\") throw new Error(\"Issue field was not written.\"); if (ws.getCell(\"E2\").value !== \"Alice\" || ws.getCell(\"F2\").value !== \"Bob\") throw new Error(\"Expected/PDF values were not written.\"); if (ws.getCell(\"E2\").fill.fgColor.argb !== \"FFFBE1E1\") throw new Error(\"Mismatch highlighting was not written.\"); console.log(\"Field Issues workbook verification passed\");'",
+			"isBackground": false
+		},
+		{
+			"label": "Verify Excel report",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"test"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

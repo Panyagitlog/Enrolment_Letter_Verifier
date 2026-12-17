@@ -1,0 +1,83 @@
+{
+  "name": "enrolment-letter-verifier",
+  "productName": "Enrolment Letter Verifier",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Desktop application with Supabase sign-in that checks enrolment letter PDFs (searchable or scanned) against an Excel master file.",
+  "author": "Pranav Phalke",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "prepare:ocr": "node scripts/copy-ocr-assets.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "dev": "npm run prepare:ocr && concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && cross-env ELV_DEV=1 electron .\"",
+    "build": "npm run prepare:ocr && vite build",
+    "start": "npm run build && electron .",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "e2e": "node tests/e2e/run-e2e.mjs",
+    "dist:win": "electron-builder --win nsis --x64",
+    "dist": "npm run dist:win"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.57.0",
+    "electron-updater": "6.6.2",
+    "exceljs": "^4.4.0",
+    "jspdf": "^2.5.2",
+    "jspdf-autotable": "^3.8.4",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^0.1.65",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "cross-env": "^7.0.3",
+    "electron": "^38.8.6",
+    "electron-builder": "^25.1.8",
+    "eslint": "^9.17.0",
+    "lucide-react": "^0.468.0",
+    "pdfjs-dist": "^4.10.38",
+    "playwright": "^1.63.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tesseract.js": "^5.1.1",
+    "tesseract.js-core": "^5.1.1",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8",
+    "wait-on": "^8.0.1"
+  },
+  "build": {
+    "appId": "com.dmcfs.desktop",
+    "productName": "DMCFS Desktop",
+    "copyright": "Developed by Pranav Phalke",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "src/features/**/*.js",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "artifactName": "Enrolment-Letter-Verifier-Setup-${version}.${ext}",
+      "oneClick": "true",
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Enrolment Letter Verifier",
+      "perMachine": "false"
+    },
+    "portable": {
+      "artifactName": "Enrolment-Letter-Verifier-Portable-${version}.${ext}"
+    }
+  }
+}
