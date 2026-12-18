@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply font-sans text-slate-900 antialiased;
+  }
+  
+  button {
+    @apply transition-colors duration-200;
+  }
+  
+  input, textarea, select {
+    @apply transition-colors duration-200;
+  }
+}
+
+@layer components {
+  .input-base {
+    @apply px-4 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent;
+  }
+  
+  .btn-primary {
+    @apply px-4 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:bg-slate-400 disabled:cursor-not-allowed;
+  }
+  
+  .btn-secondary {
+    @apply px-4 py-2 rounded-lg border border-slate-300 text-slate-900 font-medium hover:bg-slate-50;
+  }
+  
+  .card {
+    @apply bg-white rounded-lg border border-slate-200;
+  }
+  
+  .badge {
+    @apply inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium;
+  }
+  
+  .badge-success {
+    @apply bg-green-50 text-green-700;
+  }
+  
+  .badge-error {
+    @apply bg-red-50 text-red-700;
+  }
+  
+  .badge-warning {
+    @apply bg-yellow-50 text-yellow-700;
+  }
+}
+/* Unified staff portal — cobalt / slate, distinct from email branding. */
+body{background:#f5f7fb;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+.portal-top{height:70px;display:flex;align-items:center;gap:12px;background:white;border-bottom:1px solid #e2e8f0;padding:0 28px;position:sticky;top:0;z-index:50;}
+.brand-symbol{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#2459dd;color:white;box-shadow:0 5px 12px #2459dd25;flex-shrink:0;}
+.portal-brand{display:flex;flex-direction:column;line-height:1.15;}.portal-brand strong{font-size:19px;letter-spacing:1px;}.portal-brand span{font-size:10px;letter-spacing:1.8px;font-weight:700;color:#64748b;}.portal-top-right{margin-left:auto;display:flex;align-items:center;gap:20px;}.secure-label{display:flex;align-items:center;gap:7px;color:#475569;font-size:13px;}
+.portal-layout{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:calc(100vh - 70px);}.portal-sidebar{padding:28px 14px;background:#fff;border-right:1px solid #e2e8f0;position:sticky;top:70px;align-self:start;height:calc(100vh - 70px);}.eyebrow{font-size:10px;letter-spacing:1.4px;font-weight:750;color:#64748b;margin:0 0 10px;}.portal-sidebar>.eyebrow{padding-left:12px;}.app-switch{width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:14px 12px;border:1px solid transparent;border-radius:10px;margin:5px 0;color:#475569;font-weight:650;font-size:14px;}.app-switch small{display:block;font-size:11px;color:#64748b;font-weight:400;margin-top:3px;}.app-switch:hover{background:#f1f5f9;}.app-switch.selected{color:#1d4ed8;background:#edf3ff;border-color:#c9d8fa;}.app-switch:disabled{cursor:not-allowed;opacity:.65;}.sidebar-note{display:flex;gap:10px;margin:28px 8px 12px;padding:13px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;color:#64748b;font-size:12px;}.sidebar-note svg{flex-shrink:0;color:#2563eb;}.sidebar-note strong{color:#334155;}.sidebar-note p{margin-top:5px;}.portal-content{min-width:0;}.workspace{max-width:1440px;margin:auto;padding:30px 32px 60px;}.workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;}.workspace-heading h1{font-size:29px;letter-spacing:-.8px;font-weight:750;color:#172033;line-height:1.2;}.workspace-heading p{margin-top:7px;color:#64748b;font-size:14px;}.workspace-heading button{white-space:nowrap;padding:12px 18px;}.workspace-meta{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0;color:#475569;font-size:12px;}.workspace-meta span{display:flex;align-items:center;gap:6px;border:1px solid #dce4ef;padding:6px 10px;border-radius:7px;background:#fff;}.workspace-nav{position:sticky;top:70px;z-index:20;display:flex;gap:5px;overflow:auto;padding:8px;background:#fff;border:1px solid #dfe5ee;border-radius:12px;box-shadow:0 2px 8px #1e293b06;}.workspace-nav a{display:flex;align-items:center;gap:7px;padding:10px 13px;border-radius:8px;white-space:nowrap;color:#475569;font-size:13px;font-weight:600;}.workspace-nav a:hover,.workspace-nav a:focus-visible{background:#edf3ff;color:#1d4ed8;}.workspace-main{display:grid;gap:25px;padding-top:25px;}.workspace-main section{scroll-margin-top:145px;}.workspace-main h2{letter-spacing:-.25px;}.template-summary{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border:1px solid #dfe5ee;border-radius:12px;padding:20px 24px;}.template-summary h2{font-size:17px;font-weight:700;}.template-summary p{font-size:13px;color:#64748b;margin-top:5px;}.template-tag{display:flex;gap:8px;align-items:center;background:#eff6ff;color:#1d4ed8;padding:10px 12px;border-radius:8px;font-size:12px;white-space:nowrap;}.portal-login{min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 0,#e0eaff,#f8fafc 65%);padding:20px;}.login-card{width:min(100%,420px);background:#fff;border:1px solid #e2e8f0;padding:34px;border-radius:18px;box-shadow:0 20px 60px #33415513;}.login-card .brand-symbol{margin-bottom:25px;}.login-card h1{font-size:27px;font-weight:750;letter-spacing:-.7px;}.login-card p{font-size:14px;color:#64748b;margin:10px 0 24px;}button:disabled{cursor:not-allowed;opacity:.6;}[hidden]{display:none!important;}
+@media(max-width:900px){.portal-layout{grid-template-columns:1fr;}.portal-sidebar{position:static;height:auto;display:flex;gap:6px;overflow:auto;padding:10px 12px;border-right:0;border-bottom:1px solid #e2e8f0;}.portal-sidebar>.eyebrow,.sidebar-note,.app-switch small{display:none;}.app-switch{min-width:155px;flex:1;margin:0;justify-content:center;}.workspace{padding:22px 16px 40px;}.portal-top{padding:0 16px;}.secure-label{display:none;}.workspace-heading h1{font-size:24px;}}
+@media(max-width:520px){.workspace-heading,.template-summary{align-items:flex-start;flex-direction:column;}.workspace-heading button{width:100%;justify-content:center;}.portal-top-right button{font-size:12px;padding:7px;}.workspace-nav{top:70px;}.app-switch{min-width:135px;font-size:12px;}}
+
+/* Accessible, touch-friendly application switcher. Swiping is scoped to this bar. */
+.switcher-bar{margin:22px 32px 0;padding:12px 16px;background:#fff;border:1px solid #dfe5ee;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;touch-action:pan-y;box-shadow:0 2px 10px #1e293b05;}
+.switcher-context{display:flex;align-items:center;gap:10px;color:#2563eb;}.switcher-context strong{display:block;font-size:12px;font-weight:700;color:#334155;}.switcher-context span{display:block;font-size:11px;color:#64748b;margin-top:3px;}.switcher-controls{display:flex;gap:10px;align-items:center;}.switcher-controls button{display:grid;place-items:center;border:1px solid #dbe4f0;background:#f8fafc;color:#1d4ed8;border-radius:9px;width:42px;height:42px;}.switcher-controls button:hover:not(:disabled){background:#e6efff;}.switcher-current{text-align:center;min-width:136px;color:#1e3a8a;font-weight:700;font-size:13px;}.switcher-current small{display:block;color:#64748b;font-size:10px;font-weight:500;margin-top:2px;}.endpoint-label code{font-size:11px;color:#1d4ed8;}.portal button:focus-visible,.portal a:focus-visible{outline:2px solid #2563eb;outline-offset:3px;}
+@media(max-width:900px){.switcher-bar{margin:14px 16px 0;}}
+@media(max-width:520px){.switcher-bar{flex-direction:column;align-items:stretch;}.switcher-controls{justify-content:space-between;}.switcher-current{flex:1;}.switcher-context{justify-content:center;}}
+
+.brand-logo{width:42px;height:42px;object-fit:contain;flex-shrink:0}.login-card .brand-logo{margin-bottom:25px;width:56px;height:56px}.campaign-indicator{display:flex;align-items:center;gap:8px;max-width:min(54vw,700px);overflow:auto;white-space:nowrap;font-size:11px;color:#334155}.campaign-indicator strong{background:#eff6ff;color:#1d4ed8;padding:7px 9px;border-radius:8px}.campaign-indicator button{border:1px solid #dbe4f0;border-radius:8px;padding:7px 9px;background:#f8fafc;text-align:left}.campaign-indicator button:hover{background:#eff6ff}@media(max-width:700px){.campaign-indicator{max-width:36vw}.portal-top-right{gap:7px}}

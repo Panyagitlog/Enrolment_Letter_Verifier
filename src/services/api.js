@@ -10,6 +10,19 @@ async function unwrap(p) {
 }
 export const hasBridge = () => !!window.elv;
 export const api = {
+  authorize: t=>unwrap(bridge().cloudAuthorize(t)),
+  clearAuth: ()=>unwrap(bridge().cloudClear()),
+  secureGet: ()=>unwrap(bridge().secureGet()),
+  secureSet: v=>unwrap(bridge().secureSet(v)),
+  secureRemove: ()=>unwrap(bridge().secureRemove()),
+  workspace: v=>unwrap(bridge().cloudWorkspace(v)),
+  checkUpdate: ()=>unwrap(bridge().cloudCheck()),
+  downloadUpdate: ()=>unwrap(bridge().cloudUpdate()),
+  installUpdate: auto=>unwrap(bridge().cloudInstall(auto===true)),
+  inspectExe: (f,metadata)=>unwrap(bridge().cloudInspectExe(f,metadata)),
+  publishRelease: n=>unwrap(bridge().cloudPublish(n)),
+  admin: b=>unwrap(bridge().cloudAdmin(b)),
+  progress: cb=>bridge().cloudProgress(cb),
   appInfo: () => unwrap(bridge().appInfo()),
   getSettings: () => unwrap(bridge().getSettings()),
   setSettings: (p) => unwrap(bridge().setSettings(p)),

@@ -1,5 +1,7 @@
-import ExcelJS from "exceljs";
+import * as ExcelJSModule from "exceljs";
 import { FIELDS } from "../verification/fields.js";
+
+const ExcelJS = ExcelJSModule.default ?? ExcelJSModule;
 
 /** Build a PDF-only extraction workbook. Values are written as text to preserve identifiers. */
 export async function buildExtractionReport(rows) {

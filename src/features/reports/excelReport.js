@@ -1,8 +1,10 @@
 // Detailed Excel workbook (ExcelJS): Summary, Detailed Results, Exceptions.
-import ExcelJS from "exceljs";
+import * as ExcelJSModule from "exceljs";
 import { STATUS, FIELDS as ALL_FIELDS } from "../verification/fields.js";
 import { maskAadhaar } from "../verification/aadhaar.js";
 import { APP_NAME, DEVELOPER, summarise, fieldDisplay, resultLabel } from "./reportData.js";
+
+const ExcelJS = ExcelJSModule.default ?? ExcelJSModule;
 
 const NAVY = "FF0D1B34", TEAL = "FF0E8A84";
 const FILL = { good: "FFDDF3E8", bad: "FFFBE1E1", warn: "FFFFF1D6" };

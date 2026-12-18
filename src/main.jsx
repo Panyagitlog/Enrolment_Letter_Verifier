@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import "./styles/theme.css";
+import "./styles/brand.css";
 class Boundary extends React.Component {
   state = { error: null };
   static getDerivedStateFromError(error) { return { error }; }

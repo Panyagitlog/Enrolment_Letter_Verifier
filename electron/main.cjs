@@ -1,5 +1,5 @@
 // Electron main process: secure window, local-only app:// protocol, validated IPC.
-const { app, BrowserWindow, dialog, ipcMain, protocol, session, shell, Menu } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, protocol, session, shell, Menu, safeStorage } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 const fsp = require("node:fs/promises");
@@ -35,12 +35,15 @@ function getSupabaseOrigin() {
   return "";
 }
 const SUPABASE_ORIGIN = getSupabaseOrigin();
-const APP_NAME = "Enrolment Letter Verifier";
+const { createCloud } = require("./services/cloud.cjs");
+let cloud, nativeJobs=0;
+function cloudConfig(){ try { return JSON.parse(fs.readFileSync(path.join(DIST,"supabase-origin.json"),"utf8")); } catch { return {}; } }
+const APP_NAME = "6 Field Lot Lens";
 const DEVELOPER = "Pranav Phalke";
 
 protocol.registerSchemesAsPrivileged([{ scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }]);
-const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".gz": "application/gzip", ".map": "application/json", ".pfb": "application/octet-stream", ".ttf": "font/ttf", ".bcmap": "application/octet-stream" };
-const CSP = ["default-src 'self'", "script-src 'self' 'wasm-unsafe-eval'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self'", `connect-src 'self' blob: data: ${SUPABASE_ORIGIN}`, "worker-src 'self' blob:", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"].join("; ");
+const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".wasm": "application/wasm", ".svg": "image/svg+xml", ".png": "image/png", ".webp": "image/webp", ".ico": "image/x-icon", ".gz": "application/gzip", ".map": "application/json", ".pfb": "application/octet-stream", ".ttf": "font/ttf", ".bcmap": "application/octet-stream" };
+const CSP = ["default-src 'self'", "script-src 'self' 'wasm-unsafe-eval'", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self'", `connect-src 'self' blob: data: ${SUPABASE_ORIGIN}`, "worker-src 'self' blob:", "object-src 'none'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'self'"].join("; ");
 
 let win = null, store, registry, dirty = false, sessionOutputDir = "";
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -93,8 +96,12 @@ function setupSecurity() {
 // Handlers return { ok, data } / { ok:false, error } so validation errors never surface as raw exceptions.
 function handle(channel, fn) {
   ipcMain.handle(channel, async (event, ...args) => {
-    if (win && event.sender !== win.webContents) return { ok: false, error: "Untrusted sender." };
-    try { return { ok: true, data: await fn(...args) }; } catch (e) { return { ok: false, error: e.message || String(e), code: e.code || e.name }; }
+    if (!win || event.sender !== win.webContents || event.senderFrame !== win.webContents.mainFrame) return { ok: false, error: "Untrusted sender." };
+    try {
+      const localJob=/^(dialog:|files:|pdf:|output:|export:|shell:)/.test(channel);
+      if(localJob){await cloud.requireAuth();if(cloud.isBusy())throw new Error("A release operation is running.");nativeJobs++;}
+      try{return { ok: true, data: await fn(...args) };}finally{if(localJob)nativeJobs--;}
+    } catch (e) { return { ok: false, error: e.message || String(e), code: e.code || e.name }; }
   });
 }
 const splitList = (v) => (v ? v.split("|").filter(Boolean) : []);
@@ -119,7 +126,19 @@ async function importExcel(p, requiredKeys) {
 }
 
 function registerIpc() {
-  handle("app:info", () => ({ name: APP_NAME, version: app.getVersion(), developer: DEVELOPER, electron: process.versions.electron, chrome: process.versions.chrome, platform: process.platform }));
+  handle("cloud:authorize", t=>cloud.authorize(t,true));
+  handle("cloud:clear", ()=>{cloud.clear();dirty=false;});
+  handle("cloud:sessionGet", ()=>cloud.sessionGet());
+  handle("cloud:sessionSet", v=>cloud.sessionSet(v));
+  handle("cloud:sessionRemove", ()=>cloud.sessionRemove());
+  handle("cloud:workspace", v=>cloud.setWorkspace(V.bool(v,"workspace")));
+  handle("cloud:check", ()=>cloud.check());
+  handle("cloud:update", ()=>cloud.update());
+  handle("cloud:install", automatic=>cloud.install(automatic===true));
+  handle("cloud:inspectExe", (p,metadata)=>cloud.inspectExe(p,metadata));
+  handle("cloud:publish", n=>cloud.publish(n));
+  handle("cloud:admin", b=>cloud.admin(b));
+  handle("app:info", () => ({ name: APP_NAME, version: app.getVersion(), packaged:app.isPackaged, developer: DEVELOPER, electron: process.versions.electron, chrome: process.versions.chrome, platform: process.platform }));
   handle("settings:get", () => store.getSettings());
   handle("settings:set", (patch) => store.setSettings(patch));
   handle("app:setDirty", (v) => { dirty = V.bool(v, "dirty"); });
@@ -221,6 +240,7 @@ app.whenReady().then(() => {
   store = createStore(app.getPath("userData"));
   registry = createRegistry();
   setupSecurity();
+  cloud=createCloud({app,safeStorage,dialog,getWindow:()=>win,origin:SUPABASE_ORIGIN,config:cloudConfig(),blocked:()=>dirty||nativeJobs>0,emit:x=>{if(win&&!win.isDestroyed())win.webContents.send("cloud:progress",x);}});
   registerIpc();
   createWindow();
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });

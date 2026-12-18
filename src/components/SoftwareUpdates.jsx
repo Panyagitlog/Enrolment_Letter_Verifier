@@ -34,11 +34,13 @@ export default function SoftwareUpdates({ updates, onCheck, onUpdate, busy = fal
     error: "Update could not be completed",
     unavailable: "Software updates unavailable",
   }[status] || "Software updates unavailable";
-  return <section className={`software-updates${compact ? " software-updates--compact" : ""}`} aria-label="Software updates" aria-live="polite">
+  return <>
+  <section className={`software-updates${compact ? " software-updates--compact" : ""}`} aria-label="Software updates" aria-live="polite">
     <div className="software-updates__heading">
       <span className="software-updates__icon" aria-hidden="true">{status === "error" || status === "unavailable" ? <AlertCircle size={20} /> : active ? <Loader2 size={20} className="software-updates__spin" /> : status === "current" ? <CheckCircle2 size={20} /> : <ShieldCheck size={20} />}</span>
       <div className="software-updates__copy"><h2>{compact ? title : "Software Updates"}</h2>{!compact && <strong>{title}</strong>}
         {state.currentVersion && <p>Installed version: {state.currentVersion}{state.version && ` · Latest version: ${state.version}`}</p>}
+        {state.sizeBytes && <p>Download size: {formatBytes(state.sizeBytes)}</p>}
         {state.message && <p className={status === "error" ? "software-updates__error" : ""}>{state.message}</p>}
         {busy && (status === "available" || status === "downloaded") && <p>Finish the current processing or export task before installing.</p>}
       </div>
@@ -49,8 +51,29 @@ export default function SoftwareUpdates({ updates, onCheck, onUpdate, busy = fal
     </div>}
     <div className="software-updates__actions">
       {!compact && <button type="button" className="btn secondary" onClick={onCheck} disabled={active || typeof onCheck !== "function"}><RefreshCw size={16} aria-hidden /> Check for updates</button>}
-      {(status === "available" || status === "downloaded") && <button type="button" className="btn primary" onClick={onUpdate} disabled={!canUpdate}><Download size={16} aria-hidden /> Update Now</button>}
+      {(status === "available" || status === "downloaded") && <button type="button" className="btn primary" onClick={onUpdate} disabled={!canUpdate}><Download size={16} aria-hidden /> {status === "downloaded" ? "Restart & Install" : "Update Now"}</button>}
       {status === "error" && !compact && <span>Check again to retry.</span>}
     </div>
-  </section>;
+  </section>
+  {!compact && active && <div className="software-update-modal-backdrop" role="presentation">
+    <section className="software-update-modal" role="dialog" aria-modal="true" aria-labelledby="software-update-progress-title" aria-describedby="software-update-progress-description">
+      <div className="software-update-modal__icon"><Loader2 size={26} className="software-updates__spin" /></div>
+      <div className="software-update-modal__copy">
+        <span className="software-update-modal__eyebrow">SOFTWARE UPDATE</span>
+        <h2 id="software-update-progress-title">{status === "installing" ? "Installing update" : "Downloading update"}</h2>
+        <p id="software-update-progress-description">{status === "installing" ? "Preparing the verified installer. The application will restart automatically." : `Downloading version ${state.version || "the latest version"}. Keep this window open.`}</p>
+      </div>
+      <div className="software-update-modal__progress">
+        {status === "downloading" ? <>
+          <div className="software-update-modal__progress-label"><b>{percent === null ? "Downloading" : `${percent.toFixed(1)}%`}</b><span>{formatBytes(state.transferred)} / {formatBytes(state.total)}</span></div>
+          <progress max="100" {...(percent === null ? {} : { value: percent })} aria-label="Software download progress" />
+          <small>{formatBytes(state.bytesPerSecond)}/s</small>
+        </> : <>
+          <div className="software-update-modal__progress-label"><b>Installing</b><span>Please wait</span></div>
+          <div className="software-update-modal__indeterminate" role="progressbar" aria-label="Software installation in progress" />
+        </>}
+      </div>
+    </section>
+  </div>}
+  </>;
 }

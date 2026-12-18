@@ -18,7 +18,7 @@ export default defineConfig(({ mode }) => {
           this.emitFile({
             type: "asset",
             fileName: "supabase-origin.json",
-            source: JSON.stringify({ origin: supabaseOrigin }),
+            source: JSON.stringify({ origin: supabaseOrigin, anonKey: env.VITE_SUPABASE_ANON_KEY || "", releasePublicKey: env.VITE_LOTLENS_RELEASE_PUBLIC_KEY || "", publisherThumbprint: env.VITE_LOTLENS_PUBLISHER_THUMBPRINT || "" }),
           });
         },
       },

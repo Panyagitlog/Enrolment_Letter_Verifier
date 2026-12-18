@@ -1,11 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle, Eye, EyeOff, Loader2, Lock, ShieldCheck } from "lucide-react";
-import { supabase, supabaseConfigError } from "../services/supabase.js";
+import { supabase, supabaseConfigError, setRemember } from "../services/supabase.js";
 
+import { api } from "../services/api.js";
 /* -------------------------------------------------------------------------- */
 /* Embedded CSS (Scoped to prevent conflicts)                                 */
 /* -------------------------------------------------------------------------- */
 const authStyles = `
+  .cyber-auth-layout.cyber-auth-light {background:#f1f5f9;color:#0f172a}
+  .cyber-auth-light .cyber-auth-form-panel {background:#f8fafc}
+  .cyber-auth-light .cyber-title,.cyber-auth-light .cyber-label-row label {color:#0f172a}
+  .cyber-auth-light .cyber-intro,.cyber-auth-light .cyber-footer {color:#475569}
+  .cyber-auth-light .cyber-input {background:white;border-color:#cbd5e1;color:#0f172a}
+  .cyber-auth-light .cyber-input:focus {background:white}
+  .cyber-auth-light .cyber-link {color:#047857}
+  .cyber-auth-light .cyber-error {color:#b91c1c}
+  .cyber-auth-light .cyber-notice {color:#047857}
+
   .cyber-auth-layout {
     display: flex;
     min-height: 100vh;
@@ -117,8 +128,8 @@ const authStyles = `
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background-color: #10b981;
-    box-shadow: 0 0 12px #10b981;
+    background-color: #AAFFAA;
+    box-shadow: 0 0 12px #AAFFAA;
     animation: pulseDot 2s ease-in-out infinite;
   }
 
@@ -182,14 +193,14 @@ const authStyles = `
   .cyber-link {
     background: none;
     border: none;
-    color: #10b981;
+    color: #AAFFAA;
     font-size: 0.875rem;
     cursor: pointer;
     padding: 0;
     font-weight: 500;
     transition: color 0.2s;
   }
-  .cyber-link:hover { color: #34d399; text-decoration: underline; }
+  .cyber-link:hover { color: #AAFFAA; text-decoration: underline; }
 
   .cyber-input {
     width: 100%;
@@ -205,7 +216,7 @@ const authStyles = `
 
   .cyber-input:focus {
     outline: none;
-    border-color: #10b981;
+    border-color: #AAFFAA;
     background-color: #131c31;
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
   }
@@ -243,7 +254,7 @@ const authStyles = `
     gap: 0.5rem;
     padding: 1rem;
     margin-top: 0.5rem;
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: linear-gradient(135deg, #AAFFAA 0%, #059669 100%);
     color: #ffffff;
     border: none;
     border-radius: 8px;
@@ -257,7 +268,7 @@ const authStyles = `
   }
 
   .cyber-submit:hover:not(:disabled) { 
-    background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+    background: linear-gradient(135deg, #AAFFAA 0%, #AAFFAA 100%);
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
   }
@@ -283,7 +294,7 @@ const authStyles = `
   .cyber-notice {
     background-color: rgba(16, 185, 129, 0.1);
     border: 1px solid rgba(16, 185, 129, 0.2);
-    color: #10b981;
+    color: #AAFFAA;
   }
 
   .cyber-footer {
@@ -298,7 +309,7 @@ const authStyles = `
 
   .cyber-text-muted { color: #64748b; }
   .cyber-text-red { color: #f87171; }
-  .cyber-text-emerald { color: #10b981; }
+  .cyber-text-emerald { color: #AAFFAA; }
   .cyber-loading { display: flex; justify-content: center; padding: 3rem 0; }
 
   /* ------------------------------------------------------------------------ */
@@ -325,8 +336,8 @@ const authStyles = `
   }
 
   @keyframes pulseDot {
-    0%, 100% { opacity: 1; box-shadow: 0 0 12px #10b981; }
-    50% { opacity: 0.5; box-shadow: 0 0 4px #10b981; }
+    0%, 100% { opacity: 1; box-shadow: 0 0 12px #AAFFAA; }
+    50% { opacity: 0.5; box-shadow: 0 0 4px #AAFFAA; }
   }
 
   @keyframes cyber-spin { 100% { transform: rotate(360deg); } }
@@ -380,8 +391,8 @@ function CyberSecurityIllustration() {
     <svg viewBox="0 0 500 500" className="cyber-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Six-field enrollment document verification illustration">
       <defs>
         <radialGradient id="ambientGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#10b981" stopOpacity="0.15" />
-          <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
+          <stop offset="0%" stopColor="#AAFFAA" stopOpacity="0.15" />
+          <stop offset="100%" stopColor="#AAFFAA" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="docSurface" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#1e293b" stopOpacity="0.9" />
@@ -389,16 +400,16 @@ function CyberSecurityIllustration() {
         </linearGradient>
         <linearGradient id="docBorder" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#334155" />
-          <stop offset="50%" stopColor="#10b981" stopOpacity="0.5" />
+          <stop offset="50%" stopColor="#AAFFAA" stopOpacity="0.5" />
           <stop offset="100%" stopColor="#334155" />
         </linearGradient>
         <linearGradient id="scanLaser" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#10b981" stopOpacity="0" />
-          <stop offset="50%" stopColor="#10b981" stopOpacity="0.8" />
-          <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
+          <stop offset="0%" stopColor="#AAFFAA" stopOpacity="0" />
+          <stop offset="50%" stopColor="#AAFFAA" stopOpacity="0.8" />
+          <stop offset="100%" stopColor="#AAFFAA" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="shieldGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#34d399" />
+          <stop offset="0%" stopColor="#AAFFAA" />
           <stop offset="100%" stopColor="#059669" />
         </linearGradient>
         <filter id="floatShadow" x="-20%" y="-20%" width="140%" height="140%">
@@ -432,15 +443,15 @@ function CyberSecurityIllustration() {
           const isActive = i === 2; // Simulate scanning on the 3rd field
           return (
             <g key={i} transform={`translate(170, ${190 + i * 30})`} className={isActive ? "cyber-pulse-active" : ""}>
-              <rect width="140" height="20" rx="4" fill="#0f172a" stroke={isActive ? "#10b981" : "#1e293b"} strokeWidth={isActive ? "1.5" : "1"} />
-              <rect x="8" y="7" width={30 + i * 8} height="6" rx="3" fill={isActive ? "#10b981" : "#334155"} opacity={isActive ? 0.4 : 1} />
+              <rect width="140" height="20" rx="4" fill="#0f172a" stroke={isActive ? "#AAFFAA" : "#1e293b"} strokeWidth={isActive ? "1.5" : "1"} />
+              <rect x="8" y="7" width={30 + i * 8} height="6" rx="3" fill={isActive ? "#AAFFAA" : "#334155"} opacity={isActive ? 0.4 : 1} />
               {!isActive && (
                 <>
-                  <circle cx="125" cy="10" r="6" fill="#10b981" opacity="0.2" />
-                  <path d="M122 10 L124 12 L128 8" stroke="#10b981" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="125" cy="10" r="6" fill="#AAFFAA" opacity="0.2" />
+                  <path d="M122 10 L124 12 L128 8" stroke="#AAFFAA" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                 </>
               )}
-              {isActive && <circle cx="125" cy="10" r="4" fill="#10b981" className="cyber-pulse" />}
+              {isActive && <circle cx="125" cy="10" r="4" fill="#AAFFAA" className="cyber-pulse" />}
             </g>
           );
         })}
@@ -452,15 +463,15 @@ function CyberSecurityIllustration() {
       </g>
 
       <g transform="translate(380, 140)" className="cyber-float" style={{ animationDelay: "0.5s" }}>
-        <path d="M-50 100 L-100 140" stroke="#10b981" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.6" />
-        <path d="M-30 130 L-70 180" stroke="#10b981" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.4" />
+        <path d="M-50 100 L-100 140" stroke="#AAFFAA" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.6" />
+        <path d="M-30 130 L-70 180" stroke="#AAFFAA" strokeWidth="1.5" strokeDasharray="4 4" opacity="0.4" />
         <circle cx="0" cy="0" r="30" fill="#0f172a" stroke="url(#shieldGrad)" strokeWidth="2" filter="url(#floatShadow)" />
         <circle cx="0" cy="0" r="30" fill="url(#shieldGrad)" opacity="0.1" className="cyber-pulse" />
         <path d="M-12 0 L-4 8 L14 -10" stroke="url(#shieldGrad)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" filter="url(#glowEffect)" />
       </g>
 
-      <rect x="120" y="80" width="8" height="8" rx="2" fill="#1e293b" stroke="#10b981" strokeWidth="1" className="cyber-float" style={{ animationDelay: "1s" }} />
-      <circle cx="400" cy="280" r="5" fill="#1e293b" stroke="#10b981" strokeWidth="1" className="cyber-float" style={{ animationDelay: "1.5s" }} />
+      <rect x="120" y="80" width="8" height="8" rx="2" fill="#1e293b" stroke="#AAFFAA" strokeWidth="1" className="cyber-float" style={{ animationDelay: "1s" }} />
+      <circle cx="400" cy="280" r="5" fill="#1e293b" stroke="#AAFFAA" strokeWidth="1" className="cyber-float" style={{ animationDelay: "1.5s" }} />
     </svg>
   );
 }
@@ -478,13 +489,14 @@ const SIGN_IN_ERRORS = {
 const SIGN_IN_FALLBACK = "Sign-in couldn't be completed. Check your connection and account details.";
 const NETWORK_FALLBACK = "We couldn't reach the sign-in service. Check your internet connection.";
 const RESTORE_FALLBACK = "We couldn't restore your previous session. Please sign in again.";
-const RESET_REDIRECT = `${window.location.origin}/reset-password`;
+const RESET_REDIRECT = import.meta.env.VITE_RTHC_RESET_URL || "";
 
 /* -------------------------------------------------------------------------- */
 /* State Hook                                                                 */
 /* -------------------------------------------------------------------------- */
 function useAuthSession() {
   const [user, setUser] = useState(null);
+  const [accessToken,setAccessToken]=useState("");
   const [restoring, setRestoring] = useState(Boolean(supabase));
   const [pending, setPending] = useState(null);
   const [error, setError] = useState("");
@@ -494,14 +506,14 @@ function useAuthSession() {
     if (!supabase) return undefined;
     let active = true;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) setUser(session?.user ?? null);
+      if (active) {setUser(session?.user ?? null);setAccessToken(session?.access_token||"");}
     });
 
     supabase.auth.getSession()
       .then(({ data, error: sessionError }) => {
         if (!active) return;
         if (sessionError) setError(RESTORE_FALLBACK);
-        else setUser(data.session?.user ?? null);
+        else {setUser(data.session?.user ?? null);setAccessToken(data.session?.access_token||"");}
       })
       .catch(() => { if (active) setError(RESTORE_FALLBACK); })
       .finally(() => { if (active) setRestoring(false); });
@@ -512,18 +524,19 @@ function useAuthSession() {
     };
   }, []);
 
-  const signIn = useCallback(async (email, password) => {
+  const signIn = useCallback(async (email, password, remember) => {
     if (!supabase) return;
     setPending("signin");
     setError("");
     setNotice("");
     try {
+      await setRemember(remember);
       const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
       if (signInError) {
         setError(SIGN_IN_ERRORS[signInError.code] ?? SIGN_IN_FALLBACK);
         return;
       }
-      setUser(data.user ?? data.session?.user ?? null);
+      setUser(data.user ?? data.session?.user ?? null);setAccessToken(data.session?.access_token||"");
     } catch {
       setError(NETWORK_FALLBACK);
     } finally {
@@ -537,7 +550,7 @@ function useAuthSession() {
     try {
       const { error: signOutError } = await supabase.auth.signOut();
       if (signOutError) throw signOutError;
-      setUser(null);
+      setUser(null);setAccessToken("");await api.clearAuth();
     } catch {
       setError("Sign-out failed. Check your connection and try again.");
     } finally {
@@ -551,6 +564,7 @@ function useAuthSession() {
     setError("");
     setNotice("");
     try {
+      if(!RESET_REDIRECT){setNotice("Contact your System Administrator to reset your RTHC password.");return;}
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: RESET_REDIRECT });
       if (resetError) {
         setError("We couldn't send the reset email. Check the address and try again.");
@@ -564,34 +578,37 @@ function useAuthSession() {
     }
   }, []);
 
-  return { user, restoring, pending, error, notice, signIn, signOut, sendResetLink };
+  return { user, accessToken, restoring, pending, error, notice, signIn, signOut, sendResetLink };
 }
 
 /* -------------------------------------------------------------------------- */
 /* Shell / Layout                                                             */
 /* -------------------------------------------------------------------------- */
 function AuthPage({ children }) {
+  const [light,setLight]=useState(false),[version,setVersion]=useState("");
+  useEffect(()=>{api.appInfo().then(info=>setVersion(info.version)).catch(()=>{});},[]);
   return (
     <>
       <style>{authStyles}</style>
-      <main className="cyber-auth-layout">
+      <main className={`cyber-auth-layout ${light?"cyber-auth-light":""}`}>
         <aside className="cyber-auth-illustration">
           <div className="cyber-brand-header">
-            <ShieldCheck size={28} className="cyber-text-emerald" />
-            <span>6Field LotLens</span>
+            <img src="./brand/icon-mint.png" className="lotlens-brand-icon" alt="" />
+            <span>6 FIELD LOT LENS</span>
           </div>
           <div className="cyber-visual-container">
-            <CyberSecurityIllustration />
+            <img src="./brand/wordmark-dark.png" className="lotlens-auth-wordmark" alt="6 Field Lot Lens — Precision. Intelligence. Automation." />
             <h6 className="cyber-heading">DMCFS INTELLIGENT ENROLLMENT LETTER VERIFICATION</h6>
             <p className="cyber-subtext">Smart six-field validation for accurate, reliable and efficient enrollment lot checking.</p>
           </div>
           <div className="cyber-status-bar">
-            <span className="cyber-status-dot"></span> System Online • AES-256 Encryption
+            <span className="cyber-status-dot"></span> DMC Finishing School Pvt. Ltd. · {version?`v${version}`:"Desktop application"}
           </div>
         </aside>
 
         <section className="cyber-auth-form-panel">
           <div className="cyber-form-wrapper">
+            <button type="button" className="cyber-link" style={{display:"block",marginLeft:"auto",marginBottom:24}} onClick={()=>setLight(v=>!v)}>{light?"Dark mode":"Light mode"}</button>
             {children}
           </div>
         </section>
@@ -607,6 +624,7 @@ function SignInScreen({ onSignIn, onResetPassword, error, notice, pending }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [remember,setRememberChoice]=useState(false);
   const [localError, setLocalError] = useState("");
   const emailRef = useRef(null);
 
@@ -619,7 +637,7 @@ function SignInScreen({ onSignIn, onResetPassword, error, notice, pending }) {
     event.preventDefault();
     if (busy) return;
     setLocalError("");
-    onSignIn(email.trim(), password);
+    onSignIn(email.trim(), password, remember);
   }
 
   function handleReset() {
@@ -689,6 +707,7 @@ function SignInScreen({ onSignIn, onResetPassword, error, notice, pending }) {
           </div>
         </div>
 
+        <label style={{display:"flex",gap:8,alignItems:"center"}}><input type="checkbox" checked={remember} onChange={e=>setRememberChoice(e.target.checked)} disabled={busy}/> Remember me on this computer</label>
         {message && (
           <div className="cyber-error" role="alert">
             <AlertCircle size={18} />
@@ -749,7 +768,9 @@ function ConfigurationErrorScreen() {
 /* Gate                                                                       */
 /* -------------------------------------------------------------------------- */
 export default function AuthGate({ children }) {
-  const { user, restoring, pending, error, notice, signIn, signOut, sendResetLink } = useAuthSession();
+  const { user, accessToken, restoring, pending, error, notice, signIn, signOut, sendResetLink } = useAuthSession();
+  const [entitlement,setEntitlement]=useState(null),[denied,setDenied]=useState("");
+  useEffect(()=>{let active=true;if(!accessToken){setEntitlement(null);setDenied("");api.clearAuth().catch(()=>{});return;} const verify=()=>api.authorize(accessToken).then(a=>{if(active){setEntitlement(a);setDenied("");}}).catch(e=>{if(active){setEntitlement(null);setDenied(e.message||"Access denied.");}});verify();const timer=setInterval(verify,15*60*1000);return()=>{active=false;clearInterval(timer);};},[accessToken]);
 
   if (supabaseConfigError) return <ConfigurationErrorScreen />;
   if (restoring) return <LoadingScreen />;
@@ -766,5 +787,7 @@ export default function AuthGate({ children }) {
     );
   }
 
-  return children({ user, signOut, signingOut: pending === "signout", error, notice });
+  if(denied)return <AuthPage><h1 className="cyber-title">Access unavailable</h1><p className="cyber-error">{denied}</p><button className="cyber-submit" onClick={signOut}>Sign out</button></AuthPage>;
+  if(!entitlement||entitlement.id!==user.id)return <LoadingScreen/>;
+  return children({ user, profile:entitlement.profile, role:entitlement.role,lastSignIn:entitlement.lastSignIn, signOut, signingOut: pending === "signout", error, notice });
 }

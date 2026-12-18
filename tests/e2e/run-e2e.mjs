@@ -31,13 +31,13 @@ try {
   const consoleErrors = [];
   page.on("pageerror", (e) => consoleErrors.push(String(e.message || e)));
   page.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text()); });
-  await page.getByRole("heading", { name: "Sign in to continue", exact: true }).waitFor({ timeout: 30000 });
+  await page.getByRole("heading", { name: "Welcome Back", exact: true }).waitFor({ timeout: 30000 });
   check(await page.getByRole("heading", { name: "Verify Documents", exact: true }).count() === 0, "unauthenticated users cannot access the workspace");
   check(await page.evaluate(() => typeof window.elv === "object" && typeof window.elv.pickExcel === "function"), "preload bridge exposes window.elv");
   check(await page.evaluate(() => window.require === undefined && typeof process === "undefined"), "renderer has no Node integration");
   for (const width of [375, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    const fits = await page.locator(".auth-card").evaluate((card) => {
+    const fits = await page.locator(".cyber-form-wrapper").evaluate((card) => {
       const bounds = card.getBoundingClientRect();
       return bounds.width <= window.innerWidth && document.documentElement.scrollWidth <= window.innerWidth;
     });
@@ -51,7 +51,8 @@ try {
   } else {
     await page.getByLabel("Email").fill(process.env.ELV_E2E_EMAIL);
     await page.getByLabel("Password").fill(process.env.ELV_E2E_PASSWORD);
-    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByRole("button", { name: "Secure Sign In" }).click();
+    await page.getByRole("button", { name: "Open Lot Checker" }).click({timeout:30000});
     await page.getByRole("heading", { name: "Verify Documents", exact: true }).waitFor({ timeout: 30000 });
     const getStarted = page.getByRole("button", { name: "Get started" });
     if (await getStarted.count()) await getStarted.click(); // dismiss the first-run guide
@@ -144,7 +145,7 @@ try {
   }));
   check(collapsedIconState.collapsed && collapsedIconState.icons.every((icon) => icon.visibility === "visible" && Number(icon.opacity) > 0.9 && icon.stroke !== "none" && icon.width >= 16 && icon.height >= 16), `sidebar icons remain visible when labels are collapsed (${JSON.stringify(collapsedIconState)})`);
     await page.getByRole("button", { name: "Sign out" }).click();
-    await page.getByRole("heading", { name: "Sign in to continue", exact: true }).waitFor();
+    await page.getByRole("heading", { name: "Welcome Back", exact: true }).waitFor();
     check(await page.getByRole("heading", { name: "Verify Documents", exact: true }).count() === 0, "sign-out returns to the login gate");
   }
   check(consoleErrors.length === 0, `no browser console or renderer errors (${consoleErrors.length})`);

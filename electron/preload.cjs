@@ -2,6 +2,19 @@
 const { contextBridge, ipcRenderer, webUtils } = require("electron");
 const call = (channel, ...args) => ipcRenderer.invoke(channel, ...args);
 contextBridge.exposeInMainWorld("elv", {
+  cloudAuthorize: t=>call("cloud:authorize",t),
+  cloudClear: ()=>call("cloud:clear"),
+  secureGet: ()=>call("cloud:sessionGet"),
+  secureSet: v=>call("cloud:sessionSet",v),
+  secureRemove: ()=>call("cloud:sessionRemove"),
+  cloudWorkspace: v=>call("cloud:workspace",v),
+  cloudCheck: ()=>call("cloud:check"),
+  cloudUpdate: ()=>call("cloud:update"),
+  cloudInstall: auto=>call("cloud:install",auto===true),
+  cloudInspectExe: (file,metadata)=>call("cloud:inspectExe",file?webUtils.getPathForFile(file):null,metadata?webUtils.getPathForFile(metadata):null),
+  cloudPublish: n=>call("cloud:publish",n),
+  cloudAdmin: b=>call("cloud:admin",b),
+  cloudProgress: cb=>{const fn=(_e,x)=>cb(x);ipcRenderer.on("cloud:progress",fn);return ()=>ipcRenderer.removeListener("cloud:progress",fn);},
   appInfo: () => call("app:info"),
   getSettings: () => call("settings:get"),
   setSettings: (patch) => call("settings:set", patch),

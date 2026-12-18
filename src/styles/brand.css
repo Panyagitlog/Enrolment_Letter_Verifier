@@ -1,0 +1,22 @@
+/* User-supplied mint and navy identity. Dark text on mint keeps contrast readable. */
+.lotlens-brand-icon{width:40px;height:40px;display:block;object-fit:contain;border-radius:10px}
+.brand-mark .lotlens-brand-icon{width:36px;height:36px}
+.app-selector__brand-icon{background:transparent!important;border:0!important}
+.lotlens-auth-wordmark{width:min(100%,580px);height:auto;object-fit:contain;margin-bottom:40px}
+.app-selector__open,.app-selector__open:hover,.release-button.primary,.release-nav button.selected,.account-avatar,.cyber-submit,.cyber-button-primary{background:#AAFFAA!important;color:#0B1220!important;border-color:#AAFFAA!important}
+.app-selector__open:hover,.release-button.primary:hover:not(:disabled){background:#92EA92!important}
+.release-admin progress,.software-updates progress{accent-color:#AAFFAA!important}
+.release-drop.dragging,.release-verified{border-color:#AAFFAA}
+.release-kicker,.release-drop svg,.release-verified svg,.app-selector__eyebrow,.app-selector__card-icon,.app-selector__detail svg,.app-selector__privacy svg{color:#AAFFAA}
+.lotlens-light .release-kicker,.lotlens-light .release-drop svg,.lotlens-light .release-verified svg,.lotlens-light .app-selector__eyebrow,.lotlens-light .app-selector__detail svg,.lotlens-light .app-selector__privacy svg{color:#175638}
+.lotlens-light .app-selector__card-icon{color:#175638;background:#dcfce7;border-color:#b6e6c7}
+.lotlens-light .app-selector__tag{color:#175638;background:#e9faed;border-color:#c6eacf}
+.release-message{border:1px solid var(--ll-border,#294052)}
+.release-error{color:#b91c1c;background:#fff0f0;padding:12px;border-radius:8px}
+.release-version-row{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;margin:10px 0;color:var(--ll-muted,#94a3b8)}
+
+.cyber-auth-light .cyber-link{color:#175638!important}
+.cyber-auth-light .cyber-notice{color:#175638!important}
+.cyber-auth-light .cyber-auth-illustration .cyber-link{color:#AAFFAA!important}
+.release-button.primary:disabled{opacity:.48}
+.lotlens-update-notice{background:#AAFFAA;color:#0B1220}

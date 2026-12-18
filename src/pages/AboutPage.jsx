@@ -8,7 +8,7 @@ export default function AboutPage({ s }) {
       <div className="grid2 align-start">
         <section className="card card-pad">
           <div className="step about-brand"><div className="step-ico"><ShieldCheck size={22} /></div><div><h2>{i.name}</h2><p className="sub">Version {i.version}</p></div></div>
-          <div className="setting"><b>Developed by</b><span>Pranav Phalke</span></div>
+          <div className="setting"><b>Developed by</b><span>Pranav Phalke<br/><small>Software Engineer - AI &amp; Automation</small></span></div>
           <div className="setting"><b>Runtime</b><span className="mono">Electron {i.electron ?? "—"} · Chromium {i.chrome ?? "—"} · {i.platform ?? "—"}</span></div>
           <div className="setting"><b>OCR engine</b><span>Tesseract.js (English, bundled — works offline)</span></div>
           <div className="setting"><b>PDF engine</b><span>PDF.js</span></div>

@@ -10,7 +10,7 @@ const NAV = [
 export default function Sidebar({ page, setPage, collapsed, setCollapsed, resultCount, version }) {
   return (
     <aside className={`sidebar ${collapsed ? "collapsed" : ""}`} aria-label="Main navigation">
-      <div className="brand"><div className="brand-mark"><ShieldCheck size={22} /></div><div><b>Enrolment Letter<br />Verifier</b><small>v{version}</small></div></div>
+      <div className="brand"><div className="brand-mark"><img src="./brand/icon-mint.png" className="lotlens-brand-icon" alt="" /></div><div><b>6 Field<br />Lot Lens</b><small>v{version}</small></div></div>
       <div className="side-label">WORKSPACE</div>
       <nav id="primary-navigation" aria-label="Workspace">
         {NAV.map(({ id, label, Icon }) => (
@@ -22,7 +22,7 @@ export default function Sidebar({ page, setPage, collapsed, setCollapsed, result
       <div className="side-foot">
         <div className="privacy-chip"><Lock size={15} /><span>Documents stay on this computer.</span></div>
         <button className="nav" onClick={() => setCollapsed(!collapsed)} title={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-controls="primary-navigation" aria-expanded={!collapsed}>{collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}<span>{collapsed ? "Expand" : "Collapse"}</span></button>
-        <div className="dev">Developed by <b>Pranav Phalke</b></div>
+        <div className="dev">Developed by <b>Pranav Phalke</b><br/><small>Software Engineer - AI &amp; Automation</small></div>
       </div>
     </aside>
   );

@@ -6,7 +6,7 @@ import { summarise } from "../features/reports/reportData.js";
 const DEFAULT_SETTINGS = { outputDir: "", organiseOutput: true, exportPdf: true, exportExcel: true, ocrQuality: "balanced", reviewLowConfidence: true, ocrConfidenceThreshold: 80, maskAadhaarInExports: true, confirmOverwrite: true, dateOrder: "DMY", aadhaarChecksum: "warn", includeSubfolders: false, fieldMode: "core", firstRunDone: true, sidebarCollapsed: false };
 
 export function useAppState() {
-  const [info, setInfo] = useState({ name: "Enrolment Letter Verifier", version: "2.0.0", developer: "Pranav Phalke" });
+  const [info, setInfo] = useState({ name: "Enrolment Letter Verifier", version: "2.1.0", developer: "Pranav Phalke" });
   const [settings, setSettingsState] = useState(DEFAULT_SETTINGS);
   const [ready, setReady] = useState(false);
   const [page, setPage] = useState("verify");
@@ -54,7 +54,7 @@ export function useAppState() {
     return { total: s.total, match: results.filter((r) => r.verdict === "MATCH").length, mismatch: results.filter((r) => r.verdict === "MISMATCH").length, na: results.filter((r) => r.verdict === "NOT AVAILABLE").length, failures: s.failures, raw: s };
   }, [results]);
 
-  useEffect(() => { if (hasBridge()) api.setDirty(results.length > 0 && !saved); }, [results.length, saved]);
+  useEffect(() => { if (hasBridge()) api.setDirty(running || (results.length > 0 && !saved)); }, [results.length, saved, running]);
 
   const addPdfs = useCallback((list) => {
     if (!list?.length) return;

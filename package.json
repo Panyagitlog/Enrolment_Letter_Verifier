@@ -1,7 +1,7 @@
 {
   "name": "enrolment-letter-verifier",
   "productName": "Enrolment Letter Verifier",
-  "version": "2.0.0",
+  "version": "7.0.3",
   "private": true,
   "type": "module",
   "description": "Desktop application with Supabase sign-in that checks enrolment letter PDFs (searchable or scanned) against an Excel master file.",
@@ -10,14 +10,18 @@
   "scripts": {
     "prepare:ocr": "node scripts/copy-ocr-assets.mjs",
     "icons": "node scripts/make-icons.mjs",
-    "dev": "npm run prepare:ocr && concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && cross-env ELV_DEV=1 electron .\"",
-    "build": "npm run prepare:ocr && vite build",
+    "dev": "npm run build && concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && cross-env ELV_DEV=1 electron .\"",
+    "build": "npm run prepare:ocr && vite build && npm run build:node-features && npm run build:bulk-mail",
+    "build:node-features": "node scripts/build-node-features.mjs",
+    "build:bulk-mail": "vite build --config web-apps/bulk-mail-distribution/vite.config.js && node scripts/sync-bulk-mail.mjs",
     "start": "npm run build && electron .",
     "test": "vitest run",
     "lint": "eslint .",
     "e2e": "node tests/e2e/run-e2e.mjs",
-    "dist:win": "electron-builder --win nsis --x64",
-    "dist": "npm run dist:win"
+    "dist:win": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "dist": "npm run dist:win",
+    "release": "node scripts/create-release.mjs",
+    "test:release": "node --test tests/release-security.test.cjs tests/cloud-access.test.cjs tests/single-exe.test.cjs tests/single-exe-cloud.test.cjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",
@@ -25,12 +29,15 @@
     "exceljs": "^4.4.0",
     "jspdf": "^2.5.2",
     "jspdf-autotable": "^3.8.4",
-    "xlsx": "^0.18.5"
+    "xlsx": "^0.18.5",
+    "yauzl": "2.10.0"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^0.1.65",
     "@tesseract.js-data/eng": "^1.0.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "esbuild": "0.25.12",
+    "autoprefixer": "^10.4.14",
     "concurrently": "^9.1.2",
     "cross-env": "^7.0.3",
     "electron": "^38.8.6",
@@ -41,6 +48,7 @@
     "playwright": "^1.63.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "tailwindcss": "^3.3.0",
     "tesseract.js": "^5.1.1",
     "tesseract.js-core": "^5.1.1",
     "vite": "^6.0.5",
@@ -59,25 +67,31 @@
       "dist/**/*",
       "electron/**/*",
       "src/features/**/*.js",
-      "package.json"
+      "package.json",
+      "build/icon.png"
     ],
     "asar": true,
     "win": {
       "target": "nsis",
-      "icon": "build/icon.png",
-      "signAndEditExecutable": false
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": true,
+      "certificateSha1": "359DC2D57C8324FF5CCD0AF84244EB85CA56632D"
     },
     "nsis": {
       "artifactName": "Enrolment-Letter-Verifier-Setup-${version}.${ext}",
-      "oneClick": "true",
-      "allowToChangeInstallationDirectory": true,
+      "oneClick": true,
+      "allowToChangeInstallationDirectory": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Enrolment Letter Verifier",
-      "perMachine": "false"
+      "perMachine": false
     },
     "portable": {
       "artifactName": "Enrolment-Letter-Verifier-Portable-${version}.${ext}"
+    },
+    "publish": {
+      "provider": "generic",
+      "url": "https://gnpsoecwffuvovqhbgfh.supabase.co/storage/v1/object/placeholder/lotlens-releases/"
     }
   }
 }

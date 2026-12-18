@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { ArrowLeft, CheckCircle2, Download, FileText, Files, FolderOpen, Loader2, LogOut, ScanLine, ShieldCheck, Sparkles, Trash2, X } from "lucide-react";
+import AccountMenu from "../components/AccountMenu.jsx";
 import { api } from "../services/api.js";
 import { BatchRunner } from "../services/batch.js";
 import { FIELDS } from "../features/verification/fields.js";
@@ -12,6 +13,7 @@ export default function ExtractionPage({ auth, onBack }) {
   const [message, setMessage] = useState("");
   const [saved, setSaved] = useState(true);
   const [outputDir, setOutputDir] = useState("");
+  useEffect(()=>{api.setDirty(running||!saved);},[running,saved]);
   const add = async (pick) => {
     try {
       const files = await pick();
@@ -52,7 +54,7 @@ export default function ExtractionPage({ auth, onBack }) {
   return <main className="extract-shell">
     <header className="extract-topbar">
       <div className="extract-brand"><span className="extract-brand-icon"><ShieldCheck size={19} /></span><strong>6Field Lot<span>Lens</span></strong><span className="extract-divider" /><span className="extract-top-label">DATA EXTRACTION</span></div>
-      <div className="extract-top-actions"><button className="extract-text-button" disabled={running} onClick={back}><ArrowLeft size={16} /> Applications</button><button className="extract-text-button" disabled={running || auth.signingOut} onClick={() => { if (saved || window.confirm("Sign out? Unexported results will be lost.")) auth.signOut(); }}><LogOut size={16} /> Sign out</button></div>
+      <div className="extract-top-actions"><button className="extract-text-button" disabled={running} onClick={back}><ArrowLeft size={16} /> Applications</button><AccountMenu auth={{...auth,signOut:()=>{if(saved||window.confirm("Sign out? Unexported results will be lost."))auth.signOut();}}} busy={running}/></div>
     </header>
     <div className="extract-content">
       <div className="extract-heading"><div><div className="extract-eyebrow"><span /> PDF TO EXCEL</div><h1>Enrollment Data Extraction</h1><p>Turn enrollment letters into an organized six-field Excel report.</p></div><div className="extract-local"><ShieldCheck size={15} /> Processed locally</div></div>
@@ -71,7 +73,7 @@ export default function ExtractionPage({ auth, onBack }) {
       {message && <div className="extract-message" role="status">{message}</div>}
       {auth.error && <div className="extract-message extract-message-error" role="alert">{auth.error}</div>}
       {docs.some((d) => d.extraction) && <section className="extract-panel extract-results"><div className="extract-results-head"><div><div className="extract-overline">STEP 03</div><h2>Extracted data</h2><p>Check the extracted values against the original letters.</p></div><span className="extract-count">{processed} extracted</span></div><div className="extract-table-wrap"><table><thead><tr><th>Source file</th>{FIELDS.map((f) => <th key={f.key}>{f.label}</th>)}</tr></thead><tbody>{docs.filter((d) => d.extraction).map((d) => <tr key={d.id}><td>{d.name}</td>{FIELDS.map((f) => <td key={f.key}>{d.extraction.fields[f.key]?.value || "—"}</td>)}</tr>)}</tbody></table></div></section>}
-      <footer className="extract-footer"><span>6Field LotLens · Enrollment Data Extraction</span><span>Developed by Pranav Phalke</span></footer>
+      <footer className="extract-footer"><span>6Field LotLens · Enrollment Data Extraction</span><span>Developed by Pranav Phalke<br/><small>Software Engineer - AI &amp; Automation</small></span></footer>
     </div>
   </main>;
 }

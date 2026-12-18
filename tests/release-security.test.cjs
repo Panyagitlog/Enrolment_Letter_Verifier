@@ -1,0 +1,16 @@
+const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {version,compare,manifest,sha,verifyPublisher}=require('../electron/services/release-security.cjs');
+const pair=crypto.generateKeyPairSync('ed25519'),key=pair.publicKey.export({type:'spki',format:'der'}).toString('base64');
+const f=(name)=>({name,size:123,sha512:Buffer.alloc(64).toString('base64')});
+const valid=()=>({appId:'com.dmcfs.desktop',platform:'win32',arch:'x64',version:'2.1.0',files:[f('Enrolment-Letter-Verifier-Setup-2.1.0.exe'),f('latest.yml')]});
+const sign=m=>{const payload=JSON.stringify(m);return {payload,signature:crypto.sign(null,Buffer.from(payload),pair.privateKey).toString('base64')};};
+test('numeric semantic versions and downgrade ordering',()=>{assert.equal(compare('2.10.0','2.9.9'),1);assert.equal(compare('2.1.0','2.1.0'),0);assert.equal(compare('1.9.9','2.0.0'),-1);assert.throws(()=>version('02.1.0'));assert.throws(()=>version('2.1.0-beta'));});
+test('valid signed manifest',()=>assert.deepEqual(manifest(sign(valid()),key),valid()));
+test('tampered metadata fails',()=>{const e=sign(valid());e.payload=e.payload.replace('2.1.0','2.9.0');assert.throws(()=>manifest(e,key));});
+test('wrong trust root fails',()=>{const other=crypto.generateKeyPairSync('ed25519').publicKey.export({type:'spki',format:'der'}).toString('base64');assert.throws(()=>manifest(sign(valid()),other));});
+test('wrong product or architecture fails',()=>{for(const m of [{...valid(),appId:'other'},{...valid(),arch:'arm64'}])assert.throws(()=>manifest(sign(m),key));});
+test('path traversal or unexpected artifact fails',()=>{const m=valid();m.files[0].name='../evil.exe';assert.throws(()=>manifest(sign(m),key));});
+test('duplicate or missing artifacts fail',()=>{const m=valid();m.files.push(m.files[0]);assert.throws(()=>manifest(sign(m),key));m.files=[f('latest.yml')];assert.throws(()=>manifest(sign(m),key));});
+test('invalid size, hash and missing signing configuration fail closed',()=>{const m=valid();m.files[0].size=0;assert.throws(()=>manifest(sign(m),key));m.files[0].size=10;m.files[0].sha512='wrong';assert.throws(()=>manifest(sign(m),key));assert.throws(()=>manifest(sign(valid()),''));});
+test('streaming SHA-512 matches node crypto',async()=>{const dir=fs.mkdtempSync(path.join(os.tmpdir(),'lotlens-test-'));try{const p=path.join(dir,'fixture');fs.writeFileSync(p,'fictional test');assert.equal(await sha(p),crypto.createHash('sha512').update('fictional test').digest('base64'));}finally{fs.rmSync(dir,{recursive:true,force:true});}});
+test('missing publisher configuration fails closed',async()=>{await assert.rejects(()=>verifyPublisher('not-a-file',''));});
